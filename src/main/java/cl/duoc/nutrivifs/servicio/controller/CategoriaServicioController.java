@@ -1,9 +1,10 @@
 package cl.duoc.nutrivifs.servicio.controller;
 
-import cl.duoc.nutrivifs.servicio.model.Categoria;
+import cl.duoc.nutrivifs.servicio.dto.CategoriaServicioDTO;
 import cl.duoc.nutrivifs.servicio.service.CategoriaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,13 +32,13 @@ public class CategoriaServicioController {
 
     @PostMapping
     @Operation(summary = "Crea una categoría de servicio (Administrador)")
-    public ResponseEntity<?> registrar(@RequestBody Categoria categoria){
-        return new ResponseEntity<Categoria>(categoriaService.registrar(categoria), HttpStatus.CREATED);
+    public ResponseEntity<?> registrar(@Valid @RequestBody CategoriaServicioDTO categoria){
+        return new ResponseEntity<CategoriaServicioDTO>(categoriaService.registrar(categoria), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Actualiza una categoría de servicio (Administrador)")
-    public ResponseEntity<?> actualizar(@PathVariable Long id, @RequestBody Categoria categoria){
+    public ResponseEntity<?> actualizar(@PathVariable Long id, @Valid @RequestBody CategoriaServicioDTO categoria){
         return ResponseEntity.ok(categoriaService.actualizar(id, categoria));
     }
 

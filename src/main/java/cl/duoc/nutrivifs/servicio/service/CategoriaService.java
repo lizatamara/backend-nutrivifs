@@ -2,6 +2,7 @@ package cl.duoc.nutrivifs.servicio.service;
 
 import cl.duoc.nutrivifs.exception.NoEncontradoException;
 import cl.duoc.nutrivifs.exception.ReglaNegocioException;
+import cl.duoc.nutrivifs.servicio.dto.CategoriaServicioDTO;
 import cl.duoc.nutrivifs.servicio.model.Categoria;
 import cl.duoc.nutrivifs.servicio.repository.CategoriaRepository;
 import cl.duoc.nutrivifs.servicio.repository.ServicioRepository;
@@ -19,32 +20,41 @@ public class CategoriaService {
     @Autowired
     private ServicioRepository servicioRepository;
 
-    public List<Categoria>listar(){
-        return categoriaServicioRepository.findAll();
+    public List<CategoriaServicioDTO> listar(){
+        return categoriaServicioRepository.findAll().stream().map(this::aDTO).toList();
     }
 
-    public Categoria buscarPorId(Long id){
-        return categoriaServicioRepository.findById(id)
-                .orElseThrow(() -> new NoEncontradoException("Categoría de servicio no encontrada: " + id));
+    public CategoriaServicioDTO buscarPorId(Long id){
+        return aDTO(buscar(id));
     }
 
-    public Categoria registrar(Categoria categoria){
-        categoria.setIdCategoria(null);   // el id lo asigna la BD
-        return categoriaServicioRepository.save(categoria);
+    public CategoriaServicioDTO registrar(CategoriaServicioDTO dto){
+        Categoria categoria = new Categoria();
+        categoria.setNombre(dto.nombre().trim());
+        return aDTO(categoriaServicioRepository.save(categoria));
     }
 
-    public Categoria actualizar(Long id, Categoria datos){
-        Categoria categoria = buscarPorId(id);
-        categoria.setNombre(datos.getNombre());
-        return categoriaServicioRepository.save(categoria);
+    public CategoriaServicioDTO actualizar(Long id, CategoriaServicioDTO dto){
+        Categoria categoria = buscar(id);
+        categoria.setNombre(dto.nombre().trim());
+        return aDTO(categoriaServicioRepository.save(categoria));
     }
 
     public void eliminar(Long id){
-        Categoria categoria = buscarPorId(id);
+        Categoria categoria = buscar(id);
         if (servicioRepository.existsByCategoria_IdCategoria(id)) {
             throw new ReglaNegocioException("No se puede eliminar: la categoría tiene servicios asociados.");
         }
         categoriaServicioRepository.delete(categoria);
+    }
+
+    private Categoria buscar(Long id){
+        return categoriaServicioRepository.findById(id)
+                .orElseThrow(() -> new NoEncontradoException("Categoría de servicio no encontrada: " + id));
+    }
+
+    private CategoriaServicioDTO aDTO(Categoria c){
+        return new CategoriaServicioDTO(c.getIdCategoria(), c.getNombre());
     }
 
 }
